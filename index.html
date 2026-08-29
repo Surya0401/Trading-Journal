@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Journal Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #17202a;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 230px;
+    background: #15191f;
+    color: white;
+    padding: 25px 15px;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.logo span {
+    color: #5b7cff;
+}
+
+.nav {
+    padding: 12px;
+    border-radius: 8px;
+    background: #252b34;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+/* MAIN */
+
+.main {
+    flex: 1;
+    padding: 28px;
+    max-width: 1500px;
+    margin: auto;
+    width: 100%;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    margin: 0;
+}
+
+.header p {
+    color: #68737d;
+    margin-top: 6px;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.export {
+    background: #20262e;
+    color: white;
+}
+
+.add {
+    background: #315bea;
+    color: white;
+}
+
+/* CARDS */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e1e5e9;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.card-label {
+    font-size: 12px;
+    color: #737e88;
+}
+
+.card-value {
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.green {
+    color: #138a52;
+}
+
+.red {
+    color: #d23b42;
+}
+
+/* PANELS */
+
+.grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #e1e5e9;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.panel h3 {
+    margin-top: 0;
+}
+
+/* FORM */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    color: #68737d;
+    margin-bottom: 6px;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d8dde2;
+    border-radius: 8px;
+}
+
+.form-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+/* TABLE */
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 11px 8px;
+    border-bottom: 1px solid #edf0f2;
+    white-space: nowrap;
+}
+
+th {
+    color: #68737d;
+}
+
+.delete {
+    background: #e5484d;
+    color: white;
+    padding: 6px 10px;
+}
+
+/* STATS */
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.stat {
+    background: #f7f8fa;
+    padding: 13px;
+    border-radius: 8px;
+}
+
+.stat span {
+    display: block;
+    color: #68737d;
+    font-size: 12px;
+}
+
+.stat strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 17px;
+}
+
+/* CHART */
+
+.chart {
+    height: 300px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+
+    .cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width:700px) {
+
+    .sidebar {
+        display: none;
+    }
+
+    .main {
+        padding: 15px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+<div class="logo">
+Trade<span>Journal</span>
+</div>
+
+<div class="nav">
+Dashboard
+</div>
+
+<div class="nav">
+Trade Journal
+</div>
+
+<div class="nav">
+Performance
+</div>
+
+<div class="nav">
+Settings
+</div>
+
+</aside>
+
+
+<main class="main">
+
+<!-- HEADER -->
+
+<div class="header">
+
+<div>
+<h1>Trading Dashboard</h1>
+<p>Track your trades and measure your performance.</p>
+</div>
+
+<button class="export" onclick="exportExcel()">
+Export Excel
+</button>
+
+</div>
+
+
+<!-- MAIN METRICS -->
+
+<div class="cards">
+
+<div class="card">
+<div class="card-label">Total Trades</div>
+<div class="card-value" id="totalTrades">0</div>
+</div>
+
+<div class="card">
+<div class="card-label">Win Rate</div>
+<div class="card-value" id="winRate">0%</div>
+</div>
+
+<div class="card">
+<div class="card-label">Net P/L</div>
+<div class="card-value" id="netPL">$0</div>
+</div>
+
+<div class="card">
+<div class="card-label">Average RR</div>
+<div class="card-value" id="averageRR">0R</div>
+</div>
+
+<div class="card">
+<div class="card-label">Profit Factor</div>
+<div class="card-value" id="profitFactor">0</div>
+</div>
+
+</div>
+
+
+<div class="grid">
+
+<div>
+
+<!-- ADD TRADE -->
+
+<div class="panel">
+
+<h3>Add Trade</h3>
+
+<form id="tradeForm">
+
+<div class="form-grid">
+
+<div class="field">
+<label>Date</label>
+<input type="date" id="date" required>
+</div>
+
+<div class="field">
+<label>Instrument</label>
+<input type="text" id="instrument"
+placeholder="XAUUSD" required>
+</div>
+
+<div class="field">
+<label>Buy / Sell</label>
+<select id="side">
+<option value="Buy">Buy</option>
+<option value="Sell">Sell</option>
+</select>
+</div>
+
+<div class="field">
+<label>Entry Price</label>
+<input type="number" step="any"
+id="entry" required>
+</div>
+
+<div class="field">
+<label>Stop Loss</label>
+<input type="number" step="any"
+id="sl" required>
+</div>
+
+<div class="field">
+<label>Take Profit</label>
+<input type="number" step="any"
+id="tp" required>
+</div>
+
+<div class="field">
+<label>Exit Price</label>
+<input type="number" step="any"
+id="exit" required>
+</div>
+
+<div class="field">
+<label>Entry Time</label>
+<input type="time"
+id="entryTime" required>
+</div>
+
+<div class="field">
+<label>Exit Time</label>
+<input type="time"
+id="exitTime" required>
+</div>
+
+<div class="field">
+<label>Risk Amount ($)</label>
+<input type="number"
+step="any"
+id="riskAmount"
+placeholder="50"
+required>
+</div>
+
+<div class="field">
+<label>P/L ($)</label>
+<input type="number"
+step="any"
+id="pl"
+required>
+</div>
+
+</div>
+
+<div class="form-actions">
+
+<button class="add" type="submit">
+Add Trade
+</button>
+
+<button type="button"
+onclick="clearForm()">
+Clear
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+
+<!-- EQUITY CURVE -->
+
+<div class="panel">
+
+<h3>Equity Curve</h3>
+
+<div class="chart">
+<canvas id="equityChart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- RIGHT SIDE -->
+
+<div>
+
+<div class="panel">
+
+<h3>Performance</h3>
+
+<div class="stats">
+
+<div class="stat">
+<span>Wins</span>
+<strong id="wins">0</strong>
+</div>
+
+<div class="stat">
+<span>Losses</span>
+<strong id="losses">0</strong>
+</div>
+
+<div class="stat">
+<span>Breakeven</span>
+<strong id="breakeven">0</strong>
+</div>
+
+<div class="stat">
+<span>Best Trade</span>
+<strong id="bestTrade">$0</strong>
+</div>
+
+<div class="stat">
+<span>Worst Trade</span>
+<strong id="worstTrade">$0</strong>
+</div>
+
+<div class="stat">
+<span>Average P/L</span>
+<strong id="averagePL">$0</strong>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="panel">
+
+<h3>Instrument Breakdown</h3>
+
+<div style="height:230px">
+<canvas id="instrumentChart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- TRADE HISTORY -->
+
+<div class="panel">
+
+<h3>Trade History</h3>
+
+<div class="table-container">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>#</th>
+<th>Date</th>
+<th>Day</th>
+<th>Instrument</th>
+<th>Side</th>
+<th>Entry</th>
+<th>SL</th>
+<th>TP</th>
+<th>Exit</th>
+<th>Hold</th>
+<th>Risk</th>
+<th>P/L</th>
+<th>RR</th>
+<th>R</th>
+<th>Result</th>
+<th></th>
+
+</tr>
+
+</thead>
+
+<tbody id="tradeTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</main>
+
+</div>
+
+
+<script>
+
+let trades =
+JSON.parse(localStorage.getItem("trades")) || [];
+
+let equityChart = null;
+let instrumentChart = null;
+
+
+/* -------------------------
+   HELPERS
+------------------------- */
+
+function getValue(id) {
+
+    return document.getElementById(id).value;
+
+}
+
+
+function getNumber(id) {
+
+    return parseFloat(
+        document.getElementById(id).value
+    );
+
+}
+
+
+function holdingTime(start,end) {
+
+    let [h1,m1] =
+        start.split(":").map(Number);
+
+    let [h2,m2] =
+        end.split(":").map(Number);
+
+    let startMinutes =
+        h1 * 60 + m1;
+
+    let endMinutes =
+        h2 * 60 + m2;
+
+    if(endMinutes < startMinutes) {
+        endMinutes += 1440;
+    }
+
+    let difference =
+        endMinutes - startMinutes;
+
+    let hours =
+        Math.floor(difference / 60);
+
+    let minutes =
+        difference % 60;
+
+    return hours + "h " + minutes + "m";
+
+}
+
+
+/* -------------------------
+   CALCULATE TRADE
+------------------------- */
+
+function calculateTrade(trade) {
+
+    let riskDistance =
+        Math.abs(
+            trade.entry - trade.sl
+        );
+
+    let rewardDistance =
+        Math.abs(
+            trade.tp - trade.entry
+        );
+
+    let plannedRR =
+        riskDistance > 0
+        ? rewardDistance / riskDistance
+        : 0;
+
+    let actualR =
+        trade.riskAmount > 0
+        ? trade.pl / trade.riskAmount
+        : 0;
+
+    let result;
+
+    if(trade.pl > 0) {
+
+        result = "Win";
+
+    }
+    else if(trade.pl < 0) {
+
+        result = "Loss";
+
+    }
+    else {
+
+        result = "BE";
+
+    }
+
+    let date =
+        new Date(
+            trade.date + "T00:00:00"
+        );
+
+    let day =
+        date.toLocaleDateString(
+            undefined,
+            {weekday:"short"}
+        );
+
+    return {
+
+        ...trade,
+
+        riskDistance,
+        rewardDistance,
+        plannedRR,
+        actualR,
+        result,
+        day,
+
+        holding:
+        holdingTime(
+            trade.entryTime,
+            trade.exitTime
+        )
+
+    };
+
+}
+
+
+/* -------------------------
+   SAVE
+------------------------- */
+
+function saveTrades() {
+
+    localStorage.setItem(
+        "trades",
+        JSON.stringify(trades)
+    );
+
+}
+
+
+/* -------------------------
+   RENDER
+------------------------- */
+
+function render() {
+
+    let data =
+        trades.map(calculateTrade);
+
+    let total =
+        data.length;
+
+    let wins =
+        data.filter(
+            t => t.result === "Win"
+        );
+
+    let losses =
+        data.filter(
+            t => t.result === "Loss"
+        );
+
+    let breakeven =
+        data.filter(
+            t => t.result === "BE"
+        );
+
+
+    let netPL =
+        data.reduce(
+            (sum,t) =>
+            sum + t.pl,
+            0
+        );
+
+
+    let winRate =
+        total > 0
+        ? wins.length / total * 100
+        : 0;
+
+
+    let averageRR =
+        total > 0
+        ? data.reduce(
+            (sum,t) =>
+            sum + t.plannedRR,
+            0
+        ) / total
+        : 0;
+
+
+    let grossProfit =
+        wins.reduce(
+            (sum,t) =>
+            sum + t.pl,
+            0
+        );
+
+
+    let grossLoss =
+        Math.abs(
+            losses.reduce(
+                (sum,t) =>
+                sum + t.pl,
+                0
+            )
+        );
+
+
+    let profitFactor =
+        grossLoss > 0
+        ? grossProfit / grossLoss
+        : grossProfit > 0
+        ? Infinity
+        : 0;
+
+
+    let averagePL =
+        total > 0
+        ? netPL / total
+        : 0;
+
+
+    /* CARDS */
+
+    document.getElementById(
+        "totalTrades"
+    ).textContent = total;
+
+
+    document.getElementById(
+        "winRate"
+    ).textContent =
+        winRate.toFixed(1) + "%";
+
+
+    let netElement =
+        document.getElementById(
+            "netPL"
+        );
+
+    netElement.textContent =
+        "$" + netPL.toFixed(2);
+
+    netElement.className =
+        "card-value " +
+        (netPL >= 0
+        ? "green"
+        : "red");
+
+
+    document.getElementById(
+        "averageRR"
+    ).textContent =
+        averageRR.toFixed(2) + "R";
+
+
+    document.getElementById(
+        "profitFactor"
+    ).textContent =
+        profitFactor === Infinity
+        ? "∞"
+        : profitFactor.toFixed(2);
+
+
+    /* PERFORMANCE */
+
+    document.getElementById(
+        "wins"
+    ).textContent =
+        wins.length;
+
+
+    document.getElementById(
+        "losses"
+    ).textContent =
+        losses.length;
+
+
+    document.getElementById(
+        "breakeven"
+    ).textContent =
+        breakeven.length;
+
+
+    document.getElementById(
+        "bestTrade"
+    ).textContent =
+        total
+        ? "$" +
+        Math.max(
+            ...data.map(t => t.pl)
+        ).toFixed(2)
+        : "$0";
+
+
+    document.getElementById(
+        "worstTrade"
+    ).textContent =
+        total
+        ? "$" +
+        Math.min(
+            ...data.map(t => t.pl)
+        ).toFixed(2)
+        : "$0";
+
+
+    document.getElementById(
+        "averagePL"
+    ).textContent =
+        "$" +
+        averagePL.toFixed(2);
+
+
+    /* TABLE */
+
+    let table =
+        document.getElementById(
+            "tradeTable"
+        );
+
+    table.innerHTML = "";
+
+
+    data.forEach(
+        (trade,index) => {
+
+            let row =
+                document.createElement("tr");
+
+
+            row.innerHTML = `
+
+            <td>${index + 1}</td>
+
+            <td>${trade.date}</td>
+
+            <td>${trade.day}</td>
+
+            <td>${trade.instrument}</td>
+
+            <td>${trade.side}</td>
+
+            <td>${trade.entry}</td>
+
+            <td>${trade.sl}</td>
+
+            <td>${trade.tp}</td>
+
+            <td>${trade.exit}</td>
+
+            <td>${trade.holding}</td>
+
+            <td>$${trade.riskAmount.toFixed(2)}</td>
+
+            <td class="${trade.pl >= 0 ? "green" : "red"}">
+                $${trade.pl.toFixed(2)}
+            </td>
+
+            <td>
+                1:${trade.plannedRR.toFixed(2)}
+            </td>
+
+            <td>
+                ${trade.actualR.toFixed(2)}R
+            </td>
+
+            <td>
+                ${trade.result}
+            </td>
+
+            <td>
+                <button
+                class="delete"
+                onclick="deleteTrade(${index})">
+                Delete
+                </button>
+            </td>
+
+            `;
+
+            table.appendChild(row);
+
+        }
+    );
+
+
+    drawEquity(data);
+
+    drawInstrument(data);
+
+}
+
+
+/* -------------------------
+   EQUITY CHART
+------------------------- */
+
+function drawEquity(data) {
+
+    let equity = 0;
+
+    let labels = [];
+
+    let values = [];
+
+
+    data.forEach(
+        trade => {
+
+            equity += trade.pl;
+
+            labels.push(
+                trade.date
+            );
+
+            values.push(
+                equity
+            );
+
+        }
+    );
+
+
+    if(equityChart) {
+
+        equityChart.destroy();
+
+    }
+
+
+    equityChart =
+        new Chart(
+            document.getElementById(
+                "equityChart"
+            ),
+            {
+
+                type:"line",
+
+                data: {
+
+                    labels,
+
+                    datasets:[{
+
+                        label:
+                        "Cumulative P/L",
+
+                        data:values,
+
+                        tension:0.25,
+
+                        fill:false
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive:true,
+
+                    maintainAspectRatio:false
+
+                }
+
+            }
+        );
+
+}
+
+
+/* -------------------------
+   INSTRUMENT CHART
+------------------------- */
+
+function drawInstrument(data) {
+
+    let map = {};
+
+
+    data.forEach(
+        trade => {
+
+            if(!map[trade.instrument]) {
+
+                map[trade.instrument] = 0;
+
+            }
+
+            map[trade.instrument]++;
+
+        }
+    );
+
+
+    if(instrumentChart) {
+
+        instrumentChart.destroy();
+
+    }
+
+
+    instrumentChart =
+        new Chart(
+
+            document.getElementById(
+                "instrumentChart"
+            ),
+
+            {
+
+                type:"doughnut",
+
+                data: {
+
+                    labels:
+                    Object.keys(map),
+
+                    datasets:[{
+
+                        data:
+                        Object.values(map)
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive:true,
+
+                    maintainAspectRatio:false
+
+                }
+
+            }
+
+        );
+
+}
+
+
+/* -------------------------
+   ADD TRADE
+------------------------- */
+
+document
+.getElementById("tradeForm")
+.addEventListener(
+"submit",
+function(event) {
+
+    event.preventDefault();
+
+
+    let trade = {
+
+        date:
+        getValue("date"),
+
+        instrument:
+        getValue("instrument")
+        .toUpperCase(),
+
+        side:
+        getValue("side"),
+
+        entry:
+        getNumber("entry"),
+
+        sl:
+        getNumber("sl"),
+
+        tp:
+        getNumber("tp"),
+
+        exit:
+        getNumber("exit"),
+
+        entryTime:
+        getValue("entryTime"),
+
+        exitTime:
+        getValue("exitTime"),
+
+        riskAmount:
+        getNumber("riskAmount"),
+
+        pl:
+        getNumber("pl")
+
+    };
+
+
+    trades.push(trade);
+
+    saveTrades();
+
+    render();
+
+    clearForm();
+
+});
+
+
+/* -------------------------
+   DELETE
+------------------------- */
+
+function deleteTrade(index) {
+
+    if(
+        confirm(
+            "Delete this trade?"
+        )
+    ) {
+
+        trades.splice(
+            index,
+            1
+        );
+
+        saveTrades();
+
+        render();
+
+    }
+
+}
+
+
+/* -------------------------
+   CLEAR FORM
+------------------------- */
+
+function clearForm() {
+
+    document
+    .getElementById("tradeForm")
+    .reset();
+
+}
+
+
+/* -------------------------
+   EXCEL EXPORT
+------------------------- */
+
+function exportExcel() {
+
+    let data =
+        trades.map(
+            (trade,index) => {
+
+                let t =
+                    calculateTrade(
+                        trade
+                    );
+
+
+                return {
+
+                    "Trade #":
+                    index + 1,
+
+                    "Date":
+                    t.date,
+
+                    "Day":
+                    t.day,
+
+                    "Instrument":
+                    t.instrument,
+
+                    "Side":
+                    t.side,
+
+                    "Entry":
+                    t.entry,
+
+                    "Stop Loss":
+                    t.sl,
+
+                    "Take Profit":
+                    t.tp,
+
+                    "Exit":
+                    t.exit,
+
+                    "Entry Time":
+                    t.entryTime,
+
+                    "Exit Time":
+                    t.exitTime,
+
+                    "Holding Time":
+                    t.holding,
+
+                    "Risk ($)":
+                    t.riskAmount,
+
+                    "P/L ($)":
+                    t.pl,
+
+                    "Planned RR":
+                    "1:" +
+                    t.plannedRR.toFixed(2),
+
+                    "Actual R":
+                    t.actualR.toFixed(2) +
+                    "R",
+
+                    "Result":
+                    t.result
+
+                };
+
+            }
+        );
+
+
+    let worksheet =
+        XLSX.utils.json_to_sheet(
+            data
+        );
+
+
+    let workbook =
+        XLSX.utils.book_new();
+
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "Trade Journal"
+    );
+
+
+    XLSX.writeFile(
+        workbook,
+        "Trading_Journal.xlsx"
+    );
+
+}
+
+
+/* -------------------------
+   DEFAULT DATE
+------------------------- */
+
+document
+.getElementById("date")
+.valueAsDate =
+new Date();
+
+
+/* INITIAL LOAD */
+
+render();
+
+</script>
+
+</body>
+</html>
